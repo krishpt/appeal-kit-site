@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block bodyclass %}home{% endblock %}
+{% block main %}
+<section class="hero" aria-labelledby="h">
+  <div class="hero-copy">
+    <p class="eyebrow">Wake County revaluation 2027 &middot; notices arrive by Jan 22</p>
+    <h1 id="h">The county put a number on your house. <em>Check the receipts.</em></h1>
+    <p class="lede">Type your address. We line up Wake's own record of recent sales of homes like yours, adjust each one to your
+    house, and show where the county's value lands. Free, in about a second.</p>
+    <form method="post" action="/check" class="search">
+      <label for="address" class="sr">Wake County home address or Real Estate ID</label>
+      <input id="address" name="address" type="text" maxlength="200" required autocomplete="street-address"
+             placeholder="617 Brier Crossings Loop, Durham">
+      <button type="submit">Check my home <span aria-hidden="true">&rarr;</span></button>
+    </form>
+    <p class="fine">Single-family homes only. Preview: until Wake publishes 2027 values, results use the 2024 assessed value.</p>
+  </div>
+  <figure class="receipt tilt" aria-label="Sample result">
+    <p class="r-head">APPEAL KIT<br><span>Sample &middot; Nov 2026 data</span></p>
+    <p class="r-addr">617 BRIER CROSSINGS LOOP</p>
+    <dl class="r-lines">
+      <div><dt>County value</dt><dd>$389,090</dd></div>
+      <div><dt>Similar sales</dt><dd>6</dd></div>
+      <div><dt>Adjusted median</dt><dd>$374,000</dd></div>
+      <div><dt>Sales below county value</dt><dd>6 of 6</dd></div>
+      <div class="r-total"><dt>Difference</dt><dd>3.9% lower</dd></div>
+    </dl>
+    <p class="r-stamp" aria-hidden="true">Above<br>the comps</p>
+    <figcaption class="r-foot">Every number traces to a Wake County record.</figcaption>
+  </figure>
+</section>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track">
+  {% for _ in range(2) %}<span>Wake values rose 51% from 2020 to 2024</span><span>&#9670;</span><span>About 6,500 formal appeals in 2020</span><span>&#9670;</span>
+  <span>No fee to appeal</span><span>&#9670;</span><span>Planned appeal deadline: April 30, 2027</span><span>&#9670;</span>
+  <span>Only sales before Jan 1, 2027 count</span><span>&#9670;</span>{% endfor %}
+</div></div>
+
+<section class="how" id="how" aria-labelledby="how-h">
+  <p class="eyebrow">How it works</p>
+  <h2 id="how-h">Four steps. <em>No guessing.</em></h2>
+  <ol class="steps">
+    <li><span class="n">01</span><div><h3>Find similar sales</h3><p>Qualified sales Wake marked as arm's-length, from the
+      24 months before the valuation date. Your neighborhood first, then within a mile.</p></div>
+      <svg class="vis" viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="6" class="v-home"/>
+      <circle cx="30" cy="22" r="4" class="v-dot"/><circle cx="88" cy="28" r="4" class="v-dot"/><circle cx="42" cy="62" r="4" class="v-dot"/>
+      <circle cx="94" cy="60" r="4" class="v-dot"/><circle cx="64" cy="14" r="4" class="v-dot"/><circle cx="60" cy="40" r="34" class="v-ring"/></svg></li>
+    <li><span class="n">02</span><div><h3>Adjust each sale to your house</h3><p>Land, size, age, and the county's own quality
+      grade and condition. Each adjustment is itemized and rounded to $100, so it adds up exactly.</p></div>
+      <svg class="vis" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="16" width="70" height="10" class="v-bar"/>
+      <rect x="10" y="34" width="86" height="10" class="v-bar"/><rect x="10" y="52" width="60" height="10" class="v-bar"/>
+      <rect x="80" y="16" width="12" height="10" class="v-plus"/><rect x="86" y="34" width="10" height="10" class="v-minus"/><rect x="70" y="52" width="18" height="10" class="v-plus"/></svg></li>
+    <li><span class="n">03</span><div><h3>Compare with the county</h3><p>We show where Wake's value sits against the range
+      of adjusted prices: above, within, or below.</p></div>
+      <svg class="vis" viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="36" width="104" height="8" rx="4" class="v-track"/>
+      <rect x="26" y="36" width="50" height="8" rx="4" class="v-band"/><rect x="88" y="26" width="4" height="28" rx="2" class="v-county"/></svg></li>
+    <li><span class="n">04</span><div><h3>Grade the evidence honestly</h3><p>Few or loosely matched sales are labeled
+      weak, not hidden. We publish how often the method misses.</p></div>
+      <svg class="vis" viewBox="0 0 120 80" aria-hidden="true"><rect x="24" y="20" width="72" height="40" rx="6" class="v-stamp"/>
+      <text x="60" y="46" text-anchor="middle" class="v-stamptext">GOOD</text></svg></li>
+  </ol>
+</section>
+
+<section class="proof" aria-labelledby="proof-h">
+  <p class="eyebrow">Why it matters</p>
+  <h2 id="proof-h">Cheaper homes get assessed <em>closer to full price.</em></h2>
+  <div class="bars" role="img" aria-label="Median assessed value divided by sale price, by price fifth: 0.995, 0.966, 0.950, 0.930, 0.895">
+    {% for label, r in [("Lowest fifth", 0.995), ("2nd", 0.966), ("Middle", 0.950), ("4th", 0.930), ("Highest fifth", 0.895)] %}
+    <div class="barrow"><span class="bl">{{ label }}</span><span class="bt"><span class="bf w{{ (r * 1000) | int }}"></span></span><span class="bv">{{ "%.3f" | format(r) }}</span></div>
+    {% endfor %}
+  </div>
+  <p class="fine">Median of 2024 assessed value &divide; sale price, single-family resales Nov 2024 to Apr 2025 (n = 5,356),
+  by sale-price fifth. Our calculation from Wake's qualified-sales file.</p>
+</section>
+
+<section class="honest" aria-labelledby="honest-h">
+  <p class="eyebrow">Straight talk</p>
+  <h2 id="honest-h">What we do. <em>What we don't.</em></h2>
+  <div class="two">
+    <ul class="ticks">
+      <li>Show Wake's own sales next to Wake's own value</li>
+      <li>Give you a PDF exhibit you can attach to your appeal</li>
+      <li>Tell you when the evidence is weak</li>
+    </ul>
+    <ul class="crosses">
+      <li>Tell you to appeal (that's your call)</li>
+      <li>Represent you or file for you</li>
+      <li>Promise a lower value: the board can lower, keep, or raise it</li>
+    </ul>
+  </div>
+</section>
+
+<section class="file" id="file" aria-labelledby="file-h">
+  <p class="eyebrow">Filing steps</p>
+  <h2 id="file-h">How a Wake appeal works</h2>
+  <ol class="filing">{% for s in STEPS %}<li>{{ s }}</li>{% endfor %}</ol>
+  <p class="fine">From Wake County's revaluation and appeal pages and the 2027 Board of Equalization and Review rules.
+  Confirm dates on your notice.</p>
+</section>
+
+<section class="cta" aria-labelledby="cta-h">
+  <h2 id="cta-h">Got your number? <em>Check it.</em></h2>
+  <form method="post" action="/check" class="search">
+    <label for="address2" class="sr">Wake County home address or Real Estate ID</label>
+    <input id="address2" name="address" type="text" maxlength="200" required autocomplete="street-address" placeholder="Your Wake County address">
+    <button type="submit">Check my home <span aria-hidden="true">&rarr;</span></button>
+  </form>
+</section>
+{% endblock %}

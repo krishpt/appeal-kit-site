@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{% if kind == "found" %}{{ e.address }} &middot; {% endif %}Appeal Kit{% endblock %}
+{% block bodyclass %}result{% endblock %}
+{% block main %}
+{% if kind == "message" %}
+<section class="panel narrow">
+  <p class="eyebrow">Hold on</p>
+  <p class="msg" role="alert">{{ text }}</p>
+  <p><a class="back" href="/">&larr; Try another address</a></p>
+</section>
+
+{% elif kind == "several" or kind == "none" %}
+<section class="panel narrow">
+  {% if kind == "several" %}<p class="eyebrow">A few homes match</p><h1>Several matches</h1><p class="lede">Choose your home.</p>
+  {% else %}<p class="eyebrow">No luck yet</p><h1>No matching Wake County parcel</h1>
+  <p class="lede">We could not find &ldquo;{{ query }}&rdquo;.{% if choices %} Did you mean:{% else %} Check the house number and street name, and try the city or ZIP.{% endif %}</p>{% endif %}
+  <ul class="choices">
+  {% for reid, label in choices %}
+    <li><form method="post" action="/check"><input type="hidden" name="address" value="{{ reid }}"><button type="submit">{{ label }} <span aria-hidden="true">&rarr;</span></button></form></li>
+  {% endfor %}
+  </ul>
+  <p><a class="back" href="/">&larr; Search again</a></p>
+</section>
+
+{% else %}
+{% if e.preview %}<p class="banner" role="note"><strong>Preview</strong> {{ PREVIEW_NOTE }}</p>{% endif %}
+
+<section class="r-hero" aria-labelledby="addr">
+  <div>
+    <p class="eyebrow">Wake Real Estate ID <span class="mono">{{ e.reid }}</span></p>
+    <h1 id="addr">{{ e.address }}</h1>
+    <p class="meta"><span>{{ "{:,}".format(e.sqft) }} sq ft</span><span>Built {{ e.built }}</span><span>Neighborhood <span class="mono">{{ e.neighborhood }}</span></span><span>Valuation date {{ e.as_of }}</span></p>
+  </div>
+  {% if e.estimate is not none and e.fileable %}<p class="stamp pos-{{ e.position }}">{{ POSITION_SHORT[e.position] }}</p>{% endif %}
+</section>
+
+{% if e.estimate is none %}
+<section class="panel"><p class="answer">The county values this home at <b>{{ e.assessed | money }}</b>. There are not enough
+comparable sales to compare it.</p></section>
+{% else %}
+<section class="panel" aria-labelledby="ans">
+  <p class="eyebrow" id="ans">The short answer</p>
+  {% if e.fileable %}{% set cmp = view.compare(e) %}{% set g = view.gauge(e) %}{% set st = view.strength(e) %}
+  <p class="answer">The county values your home at <b>{{ e.assessed | money }}</b>. {{ e.summary.n }} similar sales, adjusted to your
+  home, have a median of <b>{{ cmp.median | money }}</b>, <b class="pos-{{ e.position }}">{{ cmp.pct | pct }} {{ cmp.side }}</b>.</p>
+  <p>Your assessed value is <strong>{{ POSITION[e.position] }}</strong>.</p>
+
+  <figure class="gauge" aria-label="County value {{ e.assessed | money }} against adjusted comparable prices from {{ e.summary.lowest | money }} to {{ e.summary.highest | money }}">
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none" class="g-svg" aria-hidden="true">
+      <rect x="0" y="10" width="100" height="4" rx="2" class="g-track"/>
+      <rect x="{{ g.band_x }}" y="8" width="{{ g.band_w }}" height="8" rx="4" class="g-band"/>
+      {% for x in g.comps %}<rect x="{{ x - 0.25 }}" y="6" width="0.5" height="12" class="g-comp"/>{% endfor %}
+      <rect x="{{ g.county - 0.4 }}" y="1" width="0.8" height="22" class="g-county"/>
+    </svg>
+    <div class="g-labels">
+      <span>Lowest sale <b>{{ e.summary.lowest | money }}</b></span>
+      <span class="g-c">County <b>{{ e.assessed | money }}</b></span>
+      <span>Highest sale <b>{{ e.summary.highest | money }}</b></span>
+    </div>
+    <figcaption>Band: lowest to highest adjusted comparable price. Ticks: each sale. Red line: the county's value.</figcaption>
+  </figure>
+
+  <p class="trace">{{ headline(e) }}</p>
+  <div class="grade"><span class="badge badge-{{ st[0] | lower }}">{{ st[0] or "Evidence" }}</span>
+    <p>Evidence strength: {{ st[1] }}</p></div>
+  {% if e.position == "above_range" %}<p class="fine">{{ MISS_RATE_NOTE }}</p>{% endif %}
+  {% else %}
+  <p class="answer">The county values your home at <b>{{ e.assessed | money }}</b>.</p>
+  {% set st = view.strength(e) %}
+  <div class="grade"><span class="badge badge-weak">Weak</span>
+  <p><strong>There are too few close comparable sales for an exhibit.</strong> {{ st[1][:1] | upper }}{{ st[1][1:] }}</p></div>
+  <p class="fine">The PDF for this home has no exhibit. If you appeal anyway, the board can lower, keep, or raise the value (N.C. G.S. 105-322(g)).</p>
+  {% endif %}
+
+  <form method="post" action="/packet" class="dl"><input type="hidden" name="reid" value="{{ e.reid }}">
+    <button class="button" type="submit">Download the PDF evidence packet <span aria-hidden="true">&darr;</span></button></form>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <p class="eyebrow">The sales</p>
+    <h2>Comparable sales, adjusted to your home</h2>
+    <ol class="comps">
+    {% for c in e.comps %}
+      <li>
+        <details>
+          <summary>
+            <span class="cn">{{ loop.index }}</span>
+            <span class="ca">{{ c.address }}<small>Sold {{ c.sold }}{% if c.miles is not none %} &middot; {{ "%.2f" | format(c.miles) }} mi{% endif %}</small></span>
+            <span class="cp"><small>Sold</small>{{ c.price | money }}</span>
+            <span class="cj"><small>Adjusted</small>{{ c.adjusted | money }}</span>
+          </summary>
+          <dl class="r-lines">
+            <div><dt>Sale price</dt><dd>{{ c.price | money }}</dd></div>
+            {% for label, amt in view.adjustments(c) %}<div><dt>{{ label }}</dt><dd>{{ "+" if amt > 0 else "&minus;" | safe }}{{ amt | abs | money }}</dd></div>{% endfor %}
+            <div class="r-total"><dt>Adjusted price</dt><dd>{{ c.adjusted | money }}</dd></div>
+            <div><dt>Size, built</dt><dd>{{ "{:,}".format(c.sqft) }} sq ft, {{ c.built }}</dd></div>
+            <div><dt>Gross adjustment</dt><dd>{{ "{:.0%}".format(c.gross_pct) }}</dd></div>
+          </dl>
+        </details>
+      </li>
+    {% endfor %}
+    </ol>
+    <details class="table-toggle"><summary>Show as a table</summary>
+    <div class="scroll">
+    <table>
+      <caption>Comparable sales, adjusted to your home</caption>
+      <thead><tr><th scope="col">Address</th><th scope="col">Sold</th><th scope="col">Price</th><th scope="col">Sq ft</th><th scope="col">Built</th>
+        <th scope="col">Miles</th><th scope="col">Adjusted</th><th scope="col">Gross adj.</th></tr></thead>
+      <tbody>
+      {% for c in e.comps %}
+      <tr><th scope="row">{{ c.address }}</th><td>{{ c.sold }}</td><td>{{ c.price | money }}</td><td>{{ "{:,}".format(c.sqft) }}</td><td>{{ c.built }}</td>
+        <td>{% if c.miles is not none %}{{ "%.2f" | format(c.miles) }}{% endif %}</td><td>{{ c.adjusted | money }}</td><td>{{ "{:.0%}".format(c.gross_pct) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div></details>
+  </div>
+  {% set m = view.dots(e) %}
+  {% if m.points %}
+  <figure class="panel map" aria-label="Map of the comparable sales around your home">
+    <p class="eyebrow">Where they are</p>
+    <svg viewBox="-90 -90 180 180" class="m-svg" aria-hidden="true">
+      <circle cx="0" cy="0" r="78" class="m-ring"/><circle cx="0" cy="0" r="39" class="m-ring"/>
+      <line x1="-86" y1="0" x2="86" y2="0" class="m-axis"/><line x1="0" y1="-86" x2="0" y2="86" class="m-axis"/>
+      <text x="0" y="-80" text-anchor="middle" class="m-n">N</text>
+      {% for x, y, n in m.points %}<circle cx="{{ x }}" cy="{{ y }}" r="7" class="m-dot"/><text x="{{ x }}" y="{{ y + 3 }}" text-anchor="middle" class="m-lbl">{{ n }}</text>{% endfor %}
+      <rect x="-6" y="-6" width="12" height="12" class="m-home" transform="rotate(45)"/>
+    </svg>
+    <figcaption>Your home in the center. Outer ring: {{ "%.2f" | format(m.radius_mi) }} miles. Straight-line distances.</figcaption>
+  </figure>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="next">
+  <p class="eyebrow">If you decide to appeal</p>
+  <h2 id="next">Wake's filing steps</h2>
+  <ol class="filing">{% for s in STEPS %}<li>{{ s }}</li>{% endfor %}</ol>
+</section>
+<p class="again"><a class="back" href="/">&larr; Check another home</a></p>
+{% endif %}
+{% endblock %}
