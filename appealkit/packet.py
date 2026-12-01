@@ -58,6 +58,8 @@ FILING = [
     "Send the exhibit pages when you file. The county must receive all evidence by 5:00 PM Eastern, 10 days before your "
     "hearing; later evidence may not be considered (BOER Rule 7). Send it by the appeal portal, county email, mail, courier "
     "or in person. No copy count or page limit is set.",
+    "Optional: Wake's own Residential Sales Search (wake.gov, Tax Administration > Residential Sales Search) maps nearby "
+    "sales and prints a comparable-sales report you can file alongside this exhibit.",
     "There is no fee. Appeals are about the value only; tax rates cannot be appealed. Market changes after Jan 1, 2027 cannot be considered.",
     "The board can lower, keep, or raise the value it reviews (N.C. G.S. 105-322(g)).",
     "Questions: Wake revaluation line 919-857-3800, revaluation@wake.gov.",
