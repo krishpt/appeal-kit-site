@@ -1,0 +1,28 @@
+# Push this repo's website to a Hugging Face Space on every push to main.
+# Needs one repository secret, HF_TOKEN (a Hugging Face "write" token). Without it the job skips itself.
+# It only copies files already in this repo. It never downloads anything from Wake County.
+name: Deploy website to Hugging Face
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - name: Skip when no token is set
+        if: env.HF_TOKEN == ''
+        run: echo "HF_TOKEN secret not set; skipping deploy."
+      - uses: actions/checkout@v4
+        if: env.HF_TOKEN != ''
+      - uses: actions/setup-python@v5
+        if: env.HF_TOKEN != ''
+        with:
+          python-version: "3.12"
+      - name: Upload to the Space
+        if: env.HF_TOKEN != ''
+        run: |
+          pip install --quiet "huggingface_hub>=0.24"
+          python space_deploy.py
