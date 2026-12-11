@@ -1,0 +1,27 @@
+# Goes in krishpt/appeal-kit-site at .github/workflows/keep-awake.yml.
+# Streamlit Community Cloud puts apps to sleep after 12 hours with no visitors; its docs say a visit keeps it awake.
+# This opens the site every 6 hours in a headless browser and presses the wake button if it is asleep.
+# shortcut: GitHub pauses scheduled workflows after 60 days with no commits; any data refresh push resets that.
+name: Keep site awake
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install --quiet playwright && python -m playwright install --with-deps chromium
+      - shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          URL = "https://appeal-kit-site-2ppxk22raxmsnys9cdqlaq.streamlit.app/"
+          with sync_playwright() as p:
+              page = p.chromium.launch().new_page()
+              page.goto(URL, timeout=60000)
+              wake = page.get_by_role("button", name="Yes, get this app back up!")
+              if wake.count():
+                  print("asleep: waking"); wake.click()
+              page.wait_for_timeout(45000)
+              print("visited", page.title())
