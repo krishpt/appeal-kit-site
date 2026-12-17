@@ -1,6 +1,6 @@
 # Appeal Kit
 
-**Live:** https://appeal-kit-site-2ppxk22raxmsnys9cdqlaq.streamlit.app/ (free, no sign-up)
+**Live:** https://appeal-kit-psi.vercel.app (free, no sign-up). This repo is the earlier Streamlit version; the current site is a FastAPI app on Vercel.
 
 Wake County, NC sets the value your property tax is based on. Appeal Kit takes a Wake address, compares the county's
 assessed value with recent qualified sales of similar homes nearby, shows where the assessment sits against those sales,
