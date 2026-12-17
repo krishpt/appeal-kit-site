@@ -1,4 +1,4 @@
-"""Appeal Kit moved to https://appeal-kit-psi.vercel.app (source: github.com/krishpt/appeal-kit-web). This page only points there."""
+"""Appeal Kit moved to https://appeal-kit-psi.vercel.app. This page only points there."""
 import streamlit as st
 
 st.set_page_config(page_title="Appeal Kit has moved")
